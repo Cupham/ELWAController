@@ -59,7 +59,7 @@ public class CO2Sensor extends ECHONETObject {
 	public CO2Sensor(Node node, EOJ eoj, Service s) {
 		super(node, eoj, s);
 		String topic = String.format("%s/register", Controller.publishTopic);
-		String payload = new JSONObject().put("deviceType", "co2Sensor").put("id", getDeviceID()).toString();
+		String payload = new JSONObject().put("deviceType",eoj.toString()).put("id", getDeviceID()).toString();
 		MqttMessage msg = new MqttMessage(payload.getBytes());
 		try {
 			Controller.mqttClient.publish(topic, msg);
@@ -103,8 +103,8 @@ public class CO2Sensor extends ECHONETObject {
 							pp.edt = resultData.toBytes();
 							try {
 								String topic = String.format("%s/%s/properties/%s", Controller.publishTopic,
-										getDeviceID(), pp.propertyName);
-								MqttMessage msg = new MqttMessage(pp.edtToStringValue().toString().getBytes());
+										getDeviceID(), pp.epc.toString());
+								MqttMessage msg = new MqttMessage(pp.edt.toString().getBytes());
 								Controller.mqttClient.publish(topic, msg);
 							} catch (MqttPersistenceException e) {
 								// TODO Auto-generated catch block
@@ -380,7 +380,7 @@ public class CO2Sensor extends ECHONETObject {
 			if (pp != null) {
 				try {
 					Controller.mqttClient.subscribe(String.format("%s/%s/properties/%s", Controller.subscribeTopic,
-							this.getDeviceID(), pp.propertyName).toString());
+							this.getDeviceID(), pp.epc.toString()).toString());
 				} catch (MqttException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -404,8 +404,8 @@ public class CO2Sensor extends ECHONETObject {
 						pp.edt = resultData.toBytes();
 						try {
 							String topic = String.format("%s/%s/properties/%s", Controller.publishTopic, getDeviceID(),
-									pp.propertyName);
-							MqttMessage msg = new MqttMessage(pp.edtToStringValue().toString().getBytes());
+									pp.epc.toString());
+							MqttMessage msg = new MqttMessage(pp.edt.toString().getBytes());
 							Controller.mqttClient.publish(topic, msg);
 						} catch (MqttPersistenceException e) {
 							// TODO Auto-generated catch block

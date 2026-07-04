@@ -37,6 +37,7 @@ import dxe.echonet.property.Property97;
 import dxe.echonet.property.Property98;
 import dxe.echonet.property.Property99;
 import dxe.echonet.property.Property9A;
+import dxe.echonet.property.group02.CurtainPPE0;
 import echowand.common.EOJ;
 import echowand.common.EPC;
 import echowand.net.Node;
@@ -58,7 +59,7 @@ public class ElectricCurtain extends ECHONETObject {
 	public ElectricCurtain(Node node, EOJ eoj, Service s) {
 		super(node, eoj, s);
 		String topic = String.format("%s/register", Controller.publishTopic);
-		String payload = new JSONObject().put("deviceType", "electricCurtain").put("id", getDeviceID()).toString();
+		String payload = new JSONObject().put("deviceType", eoj.toString()).put("id", getDeviceID()).toString();
 		MqttMessage msg = new MqttMessage(payload.getBytes());
 		try {
 			Controller.mqttClient.publish(topic, msg);
@@ -101,8 +102,8 @@ public class ElectricCurtain extends ECHONETObject {
 							pp.edt = resultData.toBytes();
 							try {
 								String topic = String.format("%s/%s/properties/%s", Controller.publishTopic,
-										getDeviceID(), pp.propertyName);
-								MqttMessage msg = new MqttMessage(pp.edtToStringValue().toString().getBytes());
+										getDeviceID(), pp.epc.toString());
+								MqttMessage msg = new MqttMessage(pp.edt.toString().getBytes());
 								Controller.mqttClient.publish(topic, msg);
 							} catch (MqttPersistenceException e) {
 								// TODO Auto-generated catch block
@@ -306,11 +307,19 @@ public class ElectricCurtain extends ECHONETObject {
 								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.toBytes()[0],
 								pp9a.edtToStringValue()));
 						break;
-
+					case xE0:
+						c += 1;
+						ELProperty ppe0 = new CurtainPPE0(resultData.toBytes());
+						getProperties().put(EPC.xE0, ppe0);
+						logger.info(String.format("Node:%s@EOJ:%s {EPC:0xE0, EDT: 0x%02X}=={OpenCloseOperation:%s}",
+								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.toBytes()[0],
+								ppe0.edtToStringValue()));
+						break;
 					default:
 						break;
 					}
-					if (c == getGettableEPCList().size()) {
+					;
+					if (c == 6) {
 						try {
 							String tosend = toJsonString();
 							String topic = String.format("%s/%s/properties", Controller.publishTopic, getDeviceID());
@@ -361,13 +370,17 @@ public class ElectricCurtain extends ECHONETObject {
 				pp = new Property99();
 				getSupportCommands().put(pp.propertyName, pp);
 				break;
+			case xE0:
+				pp = new CurtainPPE0();
+				getSupportCommands().put(pp.propertyName, pp);
+				break;
 			default:
 				break;
 			}
 			if (pp != null) {
 				try {
 					Controller.mqttClient.subscribe(String.format("%s/%s/properties/%s", Controller.subscribeTopic,
-							this.getDeviceID(), pp.propertyName).toString());
+							this.getDeviceID(), pp.epc.toString()).toString());
 				} catch (MqttException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -391,8 +404,8 @@ public class ElectricCurtain extends ECHONETObject {
 						pp.edt = resultData.toBytes();
 						try {
 							String topic = String.format("%s/%s/properties/%s", Controller.publishTopic, getDeviceID(),
-									pp.propertyName);
-							MqttMessage msg = new MqttMessage(pp.edtToStringValue().toString().getBytes());
+									pp.epc.toString());
+							MqttMessage msg = new MqttMessage(pp.edt.toString().getBytes());
 							Controller.mqttClient.publish(topic, msg);
 						} catch (MqttPersistenceException e) {
 							// TODO Auto-generated catch block

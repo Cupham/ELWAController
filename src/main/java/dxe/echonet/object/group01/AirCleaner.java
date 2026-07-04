@@ -42,6 +42,12 @@ import dxe.echonet.property.group01.AirCleanerC0;
 import dxe.echonet.property.group01.AirCleanerC1;
 import dxe.echonet.property.group01.AirCleanerC2;
 import dxe.echonet.property.group01.AirCleanerE1;
+import dxe.echonet.property.group01.AirCleanerF1;
+import dxe.echonet.property.group01.AirCleanerF2;
+import dxe.echonet.property.group01.AirCleanerF3;
+import dxe.echonet.property.group01.AirCleanerF4;
+import dxe.echonet.property.group01.HomeAirConditionerF6;
+import dxe.echonet.property.group01.HomeAirConditionerFA;
 import echowand.common.EOJ;
 import echowand.common.EPC;
 import echowand.net.Node;
@@ -63,7 +69,7 @@ public class AirCleaner extends ECHONETObject {
 	public AirCleaner(Node node, EOJ eoj, Service s) {
 		super(node, eoj, s);
 		String topic = String.format("%s/register", Controller.publishTopic);
-		String payload = new JSONObject().put("deviceType", "airCleaner").put("id", getDeviceID()).toString();
+		String payload = new JSONObject().put("deviceType",eoj.toString()).put("id", getDeviceID()).toString();
 		MqttMessage msg = new MqttMessage(payload.getBytes());
 		try {
 			Controller.mqttClient.publish(topic, msg);
@@ -106,8 +112,8 @@ public class AirCleaner extends ECHONETObject {
 							pp.edt = resultData.toBytes();
 							try {
 								String topic = String.format("%s/%s/properties/%s", Controller.publishTopic,
-										getDeviceID(), pp.propertyName);
-								MqttMessage msg = new MqttMessage(pp.edtToStringValue().toString().getBytes());
+										getDeviceID(), pp.epc.toString());
+								MqttMessage msg = new MqttMessage(pp.edt.toString().getBytes());
 								Controller.mqttClient.publish(topic, msg);
 							} catch (MqttPersistenceException e) {
 								// TODO Auto-generated catch block
@@ -316,7 +322,7 @@ public class AirCleaner extends ECHONETObject {
 						c += 1;
 						ELProperty ppa0 = new AirCleanerA0(resultData.toBytes());
 						getProperties().put(EPC.xA0, ppa0);
-						logger.info(String.format("Node:%s@EOJ:%s {EPC:0xB0, EDT: 0x%02X}=={airFlowLevel:%s}",
+						logger.info(String.format("Node:%s@EOJ:%s {EPC:0xA0, EDT: 0x%02X}=={airFlowLevel:%s}",
 								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.toBytes()[0],
 								ppa0.edtToStringValue()));
 						break;
@@ -324,7 +330,7 @@ public class AirCleaner extends ECHONETObject {
 						c += 1;
 						ELProperty ppc0 = new AirCleanerC0(resultData.toBytes());
 						getProperties().put(EPC.xC0, ppc0);
-						logger.info(String.format("Node:%s@EOJ:%s {EPC:0xB1, EDT: 0x%02X}=={airPollutionDetection: %s}",
+						logger.info(String.format("Node:%s@EOJ:%s {EPC:0xC0, EDT: 0x%02X}=={airPollutionDetection: %s}",
 								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.toBytes()[0],
 								ppc0.edtToStringValue()));
 						break;
@@ -332,7 +338,7 @@ public class AirCleaner extends ECHONETObject {
 						c += 1;
 						ELProperty ppc1 = new AirCleanerC1(resultData.toBytes());
 						getProperties().put(EPC.xC1, ppc1);
-						logger.info(String.format("Node:%s@EOJ:%s {EPC:0xB1, EDT: 0x%02X}=={smokeDetection: %s}",
+						logger.info(String.format("Node:%s@EOJ:%s {EPC:0xC1, EDT: 0x%02X}=={smokeDetection: %s}",
 								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.toBytes()[0],
 								ppc1.edtToStringValue()));
 						break;
@@ -341,7 +347,7 @@ public class AirCleaner extends ECHONETObject {
 						ELProperty ppc2 = new AirCleanerC2(resultData.toBytes());
 						getProperties().put(EPC.xC2, ppc2);
 						logger.info(String.format(
-								"Node:%s@EOJ:%s {EPC:0xB1, EDT: 0x%02X}=={opticalCatalystOperationStatus: %s}",
+								"Node:%s@EOJ:%s {EPC:0xC2, EDT: 0x%02X}=={opticalCatalystOperationStatus: %s}",
 								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.toBytes()[0],
 								ppc2.edtToStringValue()));
 						break;
@@ -349,11 +355,50 @@ public class AirCleaner extends ECHONETObject {
 						c += 1;
 						ELProperty ppe1 = new AirCleanerE1(resultData.toBytes());
 						getProperties().put(EPC.xE1, ppe1);
-						logger.info(String.format("Node:%s@EOJ:%s {EPC:0xB1, EDT: 0x%02X}=={filterChangeNotice: %s}",
+						logger.info(String.format("Node:%s@EOJ:%s {EPC:0xE1, EDT: 0x%02X}=={filterChangeNotice: %s}",
 								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.toBytes()[0],
 								ppe1.edtToStringValue()));
 						break;
-
+					case xF1:
+						c += 1;
+						ELProperty ppf1 = new AirCleanerF1(resultData.toBytes());
+						getProperties().put(EPC.xF1, ppf1);
+						logger.info(String.format("Node:%s@EOJ:%s {EPC:0xF1, EDT Len: %d}=={customF1: %s}",
+								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.toBytes().length,
+								ppf1.edtToStringValue()));
+						break;
+					case xF2:
+						c += 1;
+						ELProperty ppf2 = new AirCleanerF2(resultData.toBytes());
+						getProperties().put(EPC.xF2, ppf2);
+						logger.info(String.format("Node:%s@EOJ:%s {EPC:0xF2, EDT Len: %d}=={customF2: %s}",
+								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.toBytes().length,
+								ppf2.edtToStringValue()));
+						break;
+					case xF3:
+						c += 1;
+						break;
+					case xF4:
+						c += 1;
+						break;
+					case xF0:
+						c += 1;
+						break;
+					case xFC:
+						c += 1;
+						break;
+					case xFD:
+						c += 1;
+						break;
+					case x9D:
+						c += 1;
+						break;
+					case x9E:
+						c += 1;
+						break;
+					case x9F:
+						c += 1;
+						break;
 					default:
 						break;
 					}
@@ -419,7 +464,7 @@ public class AirCleaner extends ECHONETObject {
 			if (pp != null) {
 				try {
 					Controller.mqttClient.subscribe(String.format("%s/%s/properties/%s", Controller.subscribeTopic,
-							this.getDeviceID(), pp.propertyName).toString());
+							this.getDeviceID(), pp.epc.toString()).toString());
 				} catch (MqttException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -443,8 +488,8 @@ public class AirCleaner extends ECHONETObject {
 						pp.edt = resultData.toBytes();
 						try {
 							String topic = String.format("%s/%s/properties/%s", Controller.publishTopic, getDeviceID(),
-									pp.propertyName);
-							MqttMessage msg = new MqttMessage(pp.edtToStringValue().toString().getBytes());Controller.mqttClient.publish(topic, msg);
+									pp.epc.toString());
+							MqttMessage msg = new MqttMessage(pp.edt.toString().getBytes());Controller.mqttClient.publish(topic, msg);
 						} catch (MqttPersistenceException e) {
 							// TODO Auto-generated catch block
 							e.printStackTrace();
@@ -485,16 +530,18 @@ public class AirCleaner extends ECHONETObject {
 					}
 					switch (resultData.getEPC()) {
 					case x9F:
-						setGettableEPCList(eConverter.getEPCListFromByte(resultData.getActualData().toString(), false));
+						ArrayList<EPC> getEPCs = eConverter.getEPCListFromByte(resultData.getActualData().toString(), true);
+						setGettableEPCList(getEPCs);
 						getGettableProperties();
 						break;
 					case x9E:
-						setSettableEPCList(eConverter.getEPCListFromByte(resultData.getActualData().toString(), false));
+						ArrayList<EPC> setEPCs = eConverter.getEPCListFromByte(resultData.getActualData().toString(), true);
+						setSettableEPCList(setEPCs);
 						getSupportedCommands();
 						break;
 					case x9D:
-						setObservableEPCList(
-								eConverter.getEPCListFromByte(resultData.getActualData().toString(), false));
+						ArrayList<EPC> infEPCs = eConverter.getEPCListFromByte(resultData.getActualData().toString(), true);
+						setObservableEPCList(infEPCs);
 						observeData();
 						break;
 					default:

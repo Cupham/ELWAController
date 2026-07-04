@@ -964,7 +964,7 @@ public class eConverter {
 
 	public static enum LightColorEnum {
 		incandescent((byte) 0x41), white((byte) 0x42), daylightWhite((byte) 0x43), daylightColor((byte) 0x44),
-		other((byte) 0x40), undefined((byte) 0xfd);
+		other((byte) 0x40), undefined((byte) 0xfd), error((byte) 0x00);
 
 		private byte code;
 
@@ -978,6 +978,29 @@ public class eConverter {
 
 		public static LightColorEnum fromCode(byte code) {
 			for (LightColorEnum d : LightColorEnum.values()) {
+				if (d.code() == code) {
+					return d;
+				}
+			}
+			return null;
+		}
+	}
+	
+	public static enum OpenCloseOperationEnum {
+		open((byte) 0x41), close((byte) 0x42), stop((byte) 0x43);
+
+		private byte code;
+
+		private OpenCloseOperationEnum(byte msg) {
+			this.code = msg;
+		}
+
+		public byte code() {
+			return code;
+		}
+
+		public static OpenCloseOperationEnum fromCode(byte code) {
+			for (OpenCloseOperationEnum d : OpenCloseOperationEnum.values()) {
 				if (d.code() == code) {
 					return d;
 				}
@@ -1001,6 +1024,28 @@ public class eConverter {
 
 		public static LightModeEnum fromCode(byte code) {
 			for (LightModeEnum d : LightModeEnum.values()) {
+				if (d.code() == code) {
+					return d;
+				}
+			}
+			return null;
+		}
+	}
+	public static enum AlarmStatusEnum {
+		normal((byte) 0x40), breakOpen((byte) 0x41), doorOpen((byte) 0x42), manualUnlocked((byte) 0x43), tampered((byte) 0x44);
+
+		private byte code;
+
+		private AlarmStatusEnum(byte msg) {
+			this.code = msg;
+		}
+
+		public byte code() {
+			return code;
+		}
+
+		public static AlarmStatusEnum fromCode(byte code) {
+			for (AlarmStatusEnum d : AlarmStatusEnum.values()) {
 				if (d.code() == code) {
 					return d;
 				}
@@ -3223,6 +3268,7 @@ public class eConverter {
 				}
 			}
 		}
+		epcList.remove(EPC.x93);
 		return epcList;
 	}
 

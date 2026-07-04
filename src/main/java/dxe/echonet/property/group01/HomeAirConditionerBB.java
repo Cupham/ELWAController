@@ -29,7 +29,7 @@ public class HomeAirConditionerBB extends ELProperty {
 			if (edt[0] == 0x7E) {
 				obj.put(propertyName,"unmeasurable");
 			} else {
-				obj.put(propertyName,edt[0]& 0xFF);
+				obj.put(propertyName,edt[0]);
 			}
 			
 			return obj;

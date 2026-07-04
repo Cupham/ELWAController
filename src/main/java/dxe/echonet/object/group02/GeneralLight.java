@@ -80,7 +80,7 @@ public class GeneralLight extends ECHONETObject {
 	public GeneralLight(Node node, EOJ eoj, Service s) {
 		super(node, eoj, s);
 		String topic = String.format("%s/register", Controller.publishTopic);
-		String payload = new JSONObject().put("deviceType", "generalLighting").put("id", getDeviceID()).toString();
+		String payload = new JSONObject().put("eoj", eoj.toString()).put("id", getDeviceID()).toString();
 		MqttMessage msg = new MqttMessage(payload.getBytes());
 		try {
 			Controller.mqttClient.publish(topic, msg);
@@ -124,8 +124,8 @@ public class GeneralLight extends ECHONETObject {
 
 							try {
 								String topic = String.format("%s/%s/properties/%s", Controller.publishTopic,
-										getDeviceID(), pp.propertyName);
-								MqttMessage msg = new MqttMessage(pp.edtToStringValue().toString().getBytes());
+										getDeviceID(), pp.epc.toString());
+								MqttMessage msg = new MqttMessage(pp.edt.toString().getBytes());
 								Controller.mqttClient.publish(topic, msg);
 							} catch (MqttPersistenceException e) {
 								// TODO Auto-generated catch block
@@ -152,17 +152,11 @@ public class GeneralLight extends ECHONETObject {
 		try {
 			this.service.doGet(this.getNode(), this.getEoj(), this.getGettableEPCList(), 5000, new GetListener() {
 				int c = 0;
-
 				@Override
 				public void receive(GetResult result, ResultFrame resultFrame, ResultData resultData) {
 					if (resultData.isEmpty()) {
-						return;
-					}
-					try {
-						result.join();
-					} catch (InterruptedException e) {
-						// TODO Auto-generated catch block
-						e.printStackTrace();
+						System.out.println("\n\n\n\n got nothing from get property \n\n\n");
+						return;					
 					}
 					switch (resultData.getEPC()) {
 					case x80:
@@ -483,7 +477,7 @@ public class GeneralLight extends ECHONETObject {
 						getProperties().put(EPC.xC0, ppc0);
 						logger.info(String.format("Node:%s@EOJ:%s {EPC:0xC0, EDT: 0x%02X0x%02X0x%02X}=={Rgb:%s}",
 								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.toBytes()[0],
-								resultData.toBytes()[1], ppc0.edtToStringValue()));
+								resultData.toBytes()[1],resultData.toBytes()[2], ppc0.edtToStringValue()));
 						break;
 					case x90:
 						c += 1;
@@ -523,9 +517,6 @@ public class GeneralLight extends ECHONETObject {
 
 					default:
 						break;
-					}
-					if(result.isDone()) {
-						System.out.println("------\n\n\n I am done \n\n\n");
 					}
 					if (c == getGettableEPCList().size()) {
 						try {
@@ -660,7 +651,7 @@ public class GeneralLight extends ECHONETObject {
 			if (pp != null) {
 				try {
 					Controller.mqttClient.subscribe(String.format("%s/%s/properties/%s", Controller.subscribeTopic,
-							this.getDeviceID(), pp.propertyName).toString());
+							this.getDeviceID(), pp.epc.toString()).toString());
 				} catch (MqttException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -684,8 +675,8 @@ public class GeneralLight extends ECHONETObject {
 						pp.edt = resultData.toBytes();
 						try {
 							String topic = String.format("%s/%s/properties/%s", Controller.publishTopic, getDeviceID(),
-									pp.propertyName);
-							MqttMessage msg = new MqttMessage(pp.edtToStringValue().toString().getBytes());
+									pp.epc.toString());
+							MqttMessage msg = new MqttMessage(pp.edt.toString().getBytes());
 							Controller.mqttClient.publish(topic, msg);
 						} catch (MqttPersistenceException e) {
 							// TODO Auto-generated catch block
@@ -710,7 +701,6 @@ public class GeneralLight extends ECHONETObject {
 
 	@Override
 	public void initDevice() {
-
 		ArrayList<EPC> epcs = new ArrayList<EPC>();
 		// get property map
 		epcs.add(EPC.x9F);
@@ -723,12 +713,12 @@ public class GeneralLight extends ECHONETObject {
 				@Override
 				public void receive(GetResult result, ResultFrame resultFrame, ResultData resultData) {
 					if (resultData.isEmpty()) {
+						
 						return;
 					}
 					switch (resultData.getEPC()) {
 					case x9F:
 						setGettableEPCList(eConverter.getEPCListFromByte(resultData.getActualData().toString(), false));
-						getGettableEPCList().remove(EPC.x93);
 						getGettableProperties();
 						break;
 					case x9E:

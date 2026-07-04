@@ -27,6 +27,7 @@ import dxe.echonet.object.group00.VOCSensor;
 import dxe.echonet.object.group01.AirCleaner;
 import dxe.echonet.object.group01.HomeAirConditioner;
 import dxe.echonet.object.group02.ElectricCurtain;
+import dxe.echonet.object.group02.ElectricLock;
 import dxe.echonet.object.group02.GeneralLight;
 import echowand.common.EOJ;
 import echowand.net.Node;
@@ -322,7 +323,7 @@ public class EOJ2DeviceObject {
 				// obj = GroupCode02Mapper.createBidetEquippedToilet(node, eoj, service);
 				break;
 			case (byte) (0x6F):
-				// obj = GroupCode02Mapper.createElectricLock(node, eoj, service);
+				obj = new ElectricLock(node, eoj, service);
 				break;
 			case (byte) (0x70):
 				// obj = GroupCode02Mapper.createGasLineValve(node, eoj, service);

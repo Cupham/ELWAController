@@ -46,8 +46,10 @@ public class Controller {
 	public static Service echonetService;
 	public static ArrayList<ECHONETObject> devices;
 	public static MqttClient mqttClient;
-	public static String publishTopic = "/server/11223344";
-	public static String subscribeTopic = "/client/11223344";
+	public static String publishTopic = "/server/test";
+	public static String subscribeTopic = "/client/test";
+	//ba0256a6fea6c174 tans2
+	//dc1c479ed21cd0e1 miniature
 
 	public static boolean networkMonitor(String networkInterface) {
 		boolean isSuccessed = false;
@@ -60,8 +62,9 @@ public class Controller {
 				System.out.println(e1.toString());
 			}
 			try {
-				// echonetCore = new Core(Inet4Subnet.startSubnet(nif));
-				echonetCore = new Core(new Inet4Subnet());
+				
+				//echonetCore = new Core(Inet4Subnet.startSubnet(nif));
+				echonetCore = new Core(new Inet4Subnet(nif));
 			} catch (SubnetException e1) {
 				System.out.println(e1.toString());
 			}
@@ -128,6 +131,8 @@ public class Controller {
 				"Monitoring ECHONET Lite network using network interface, -i to specific network interface name");
 		parser.addArgument("-i", "--interface").help("network interface name");
 		parser.addArgument("-b", "--broker").help("address of the broker");
+		parser.addArgument("-pt", "--publish-topic").help("name of the topic to be published to");
+		parser.addArgument("-st", "--subscribe-topic").help("name of the topic to be subscribed to");
 		Namespace ns = null;
 		try {
 			ns = parser.parseArgs(args);
@@ -138,6 +143,8 @@ public class Controller {
 		}
 		networkInterface = ns.getString("interface");
 		broker = ns.getString("broker");
+		publishTopic = ns.getString("publish-topic");
+		subscribeTopic = ns.getString("subscribe-topic");
 
 		// start main program
 		if (!"".equals(networkInterface)) {
@@ -198,7 +205,7 @@ public class Controller {
 		try {
 			mqttClient.connect(connOpts);
 			mqttClient.subscribe(String.format("%s/cmdreport", Controller.subscribeTopic), qos);
-			mqttClient.subscribe(String.format("%s/devices", Controller.subscribeTopic), qos);
+			mqttClient.subscribe(String.format("%s/", Controller.subscribeTopic), qos);
 		} catch (MqttSecurityException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -218,7 +225,7 @@ public class Controller {
 				ELProperty pp = dev.getSupportCommands().get(propertyName);
 				if (pp != null) {
 					boolean rs = executeCommand(dev.getNode(), dev.getEoj(), pp.epc,
-							new Data(pp.edtFromString(new JSONObject(payload))));
+							new Data(payload.getBytes()));
 					if (rs) {
 						json.put("topic", topic);
 						json.put("status", 200);

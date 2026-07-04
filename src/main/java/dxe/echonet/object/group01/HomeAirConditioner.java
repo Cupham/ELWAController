@@ -76,6 +76,8 @@ import dxe.echonet.property.group01.HomeAirConditionerCA;
 import dxe.echonet.property.group01.HomeAirConditionerCC;
 import dxe.echonet.property.group01.HomeAirConditionerCE;
 import dxe.echonet.property.group01.HomeAirConditionerCF;
+import dxe.echonet.property.group01.HomeAirConditionerF6;
+import dxe.echonet.property.group01.HomeAirConditionerFA;
 import echowand.common.EOJ;
 import echowand.common.EPC;
 import echowand.net.Node;
@@ -97,7 +99,7 @@ public class HomeAirConditioner extends ECHONETObject {
 	public HomeAirConditioner(Node node, EOJ eoj, Service s) {
 		super(node, eoj, s);
 		String topic = String.format("%s/register", Controller.publishTopic);
-		String payload = new JSONObject().put("deviceType", "homeAirConditioner").put("id", getDeviceID()).toString();
+		String payload = new JSONObject().put("deviceType", eoj.toString()).put("id", getDeviceID()).toString();
 		MqttMessage msg = new MqttMessage(payload.getBytes());
 		try {
 			Controller.mqttClient.publish(topic, msg);
@@ -141,8 +143,8 @@ public class HomeAirConditioner extends ECHONETObject {
 							pp.edt = resultData.toBytes();
 							try {
 								String topic = String.format("%s/%s/properties/%s", Controller.publishTopic,
-										getDeviceID(), pp.propertyName);
-								MqttMessage msg = new MqttMessage(pp.edtToStringValue().toString().getBytes());
+										getDeviceID(), pp.epc.toString());
+								MqttMessage msg = new MqttMessage(pp.edt.toString().getBytes());
 								Controller.mqttClient.publish(topic, msg);
 							} catch (MqttPersistenceException e) {
 								// TODO Auto-generated catch block
@@ -724,12 +726,67 @@ public class HomeAirConditioner extends ECHONETObject {
 								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.getEPC(),
 								resultData.toBytes()[0], pp.edtToStringValue()));
 						break;
+					case x9D:
+						c += 1;
+						break;
+					case x9E:
+						c += 1;
+						break;
+					case x9F:
+						c += 1;
+						break;
+					case xF0:
+						c += 1;
+						break;
+					case xF1:
+						c += 1;
+						break;
+					case xF2:
+						c += 1;
+						break;
+					case xF3:
+						c += 1;
+						break;
+					case xF4:
+						c += 1;
+						break;
+					case xF5:
+						c += 1;
+						break;
+					case xF9:
+						c += 1;
+						break;
+					case xFB:
+						c += 1;
+						break;
+					case xFD:
+						c += 1;
+						break;
+					case xF6:
+						c += 1;
+						pp = new HomeAirConditionerF6(resultData.toBytes());
+						getProperties().put(resultData.getEPC(), pp);
 
+						logger.info(String.format("Node:%s@EOJ:%s {EPC:%s, EDT: 0x%02X}=={airPurification:%s}",
+								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.getEPC(),
+								resultData.toBytes()[0], pp.edtToStringValue()));
+						break;
+					case xFA:
+						c += 1;
+						pp = new HomeAirConditionerFA(resultData.toBytes());
+						getProperties().put(resultData.getEPC(), pp);
+
+						logger.info(String.format("Node:%s@EOJ:%s {EPC:%s, EDT: 0x%02X}=={airPurification:%s}",
+								getNode().getNodeInfo().toString(), getEoj().toString(), resultData.getEPC(),
+								resultData.toBytes()[0], pp.edtToStringValue()));
+						break;
+					
 					default:
 						break;
 					}
 					
 					if (c == getGettableEPCList().size()) {
+						
 						try {
 							String tosend = toJsonString();
 							String topic = String.format("%s/%s/properties", Controller.publishTopic, getDeviceID());
@@ -883,7 +940,7 @@ public class HomeAirConditioner extends ECHONETObject {
 			if (pp != null) {
 				try {
 					Controller.mqttClient.subscribe(String.format("%s/%s/properties/%s", Controller.subscribeTopic,
-							this.getDeviceID(), pp.propertyName).toString());
+							this.getDeviceID(), pp.epc.toString()).toString());
 				} catch (MqttException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -907,8 +964,8 @@ public class HomeAirConditioner extends ECHONETObject {
 						pp.edt = resultData.toBytes();
 						try {
 							String topic = String.format("%s/%s/properties/%s", Controller.publishTopic, getDeviceID(),
-									pp.propertyName);
-							MqttMessage msg = new MqttMessage(pp.edtToStringValue().toString().getBytes());
+									pp.epc.toString());
+							MqttMessage msg = new MqttMessage(pp.edt.toString().getBytes());
 							Controller.mqttClient.publish(topic, msg);
 						} catch (MqttPersistenceException e) {
 							// TODO Auto-generated catch block
@@ -950,18 +1007,22 @@ public class HomeAirConditioner extends ECHONETObject {
 					}
 					switch (resultData.getEPC()) {
 					case x9F:
-
-						setGettableEPCList(eConverter.getEPCListFromByte(resultData.getActualData().toString(), false));
+						ArrayList<EPC> getEPCs = eConverter.getEPCListFromByte(resultData.getActualData().toString(), true);
+						
+						setGettableEPCList(getEPCs);
 						getGettableEPCList().remove(EPC.xDB);
 						getGettableProperties();
 						break;
 					case x9E:
-						setSettableEPCList(eConverter.getEPCListFromByte(resultData.getActualData().toString(), false));
+						ArrayList<EPC> setEPCs = eConverter.getEPCListFromByte(resultData.getActualData().toString(), true);
+						
+						setSettableEPCList(setEPCs);
 						getSupportedCommands();
 						break;
 					case x9D:
-						setObservableEPCList(
-								eConverter.getEPCListFromByte(resultData.getActualData().toString(), false));
+						ArrayList<EPC> infEPCs = eConverter.getEPCListFromByte(resultData.getActualData().toString(), true);
+						
+						setObservableEPCList(infEPCs);
 						observeData();
 						break;
 					default:
