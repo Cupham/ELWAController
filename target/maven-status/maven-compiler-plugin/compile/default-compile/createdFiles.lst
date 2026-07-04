@@ -36,6 +36,7 @@ dxe/echonet/object/group01/HomeAirConditioner$4.class
 dxe/echonet/property/Property86.class
 dxe/echonet/property/group01/HomeAirConditionerA1.class
 dxe/echonet/object/group00/VOCSensor$5.class
+dxe/echonet/property/group01/HomeAirConditionerFA.class
 utils/echonet/eConverter$OpenCloseOperationEnum.class
 utils/echonet/eConverter$TemperatureSetting.class
 dxe/echonet/object/group00/HumanDetectionSensor$2.class
@@ -84,6 +85,7 @@ utils/echonet/DeviceTypeEnum.class
 dxe/echonet/object/group00/VOCSensor$4.class
 dxe/echonet/object/ComponentsOperationStatusClass.class
 dxe/Controller.class
+dxe/echonet/property/group01/AirCleanerF1.class
 dxe/echonet/property/group01/HomeAirConditioner90.class
 dxe/echonet/property/group01/HomeAirConditionerA0.class
 dxe/echonet/property/Property97.class
@@ -150,6 +152,7 @@ dxe/echonet/object/group01/AirCleaner$1.class
 utils/echonet/eConverter$ThermostatOverrideEnum.class
 utils/echonet/eConverter$HighSpeedOperationEnum.class
 dxe/echonet/object/group02/ElectricLock$6.class
+dxe/echonet/property/group01/AirCleanerF2.class
 dxe/echonet/object/group00/CO2Sensor$4.class
 utils/echonet/eConverter$AirFlowRate.class
 dxe/echonet/object/group02/ElectricCurtain$6.class
@@ -158,6 +161,7 @@ utils/echonet/eConverter$LightModeEnum.class
 dxe/echonet/property/group02/GeneralLightPPB1.class
 dxe/echonet/object/group01/HomeAirConditioner$3.class
 dxe/echonet/object/group02/GeneralLight$6.class
+dxe/echonet/property/group01/AirCleanerF3.class
 utils/echonet/eConverter$AlarmStatusEnum.class
 dxe/echonet/property/group02/GeneralLightPP95.class
 dxe/echonet/property/group01/HomeAirConditionerB3.class
@@ -181,11 +185,13 @@ dxe/echonet/object/group00/CO2Sensor$2.class
 dxe/echonet/object/group02/ElectricCurtain$2.class
 utils/echonet/eConverter$DryerOperation.class
 utils/echonet/eConverter$SprinklerValveOpenCloseSetting.class
+dxe/echonet/property/group01/AirCleanerF4.class
 dxe/echonet/object/group01/AirCleaner$2.class
 utils/echonet/eConverter$OpenCloseStop.class
 dxe/echonet/object/group00/IlluminanceSensor$6.class
 dxe/echonet/property/Property8B.class
 dxe/echonet/object/group02/GeneralLight$2.class
+dxe/echonet/property/group01/HomeAirConditionerF6.class
 dxe/echonet/property/group01/HomeAirConditionerC6.class
 dxe/echonet/property/group01/HomeAirConditioner96.class
 dxe/echonet/property/group02/ElectricLockPPE2.class
